@@ -3,8 +3,8 @@
   "root": "/Users/admin/LegitShop.ua",
   "configFile": null,
   "mode": "development",
-  "pid": 4189,
-  "startTime": "darwin:Sun Dec 20 18:01:07 2026",
+  "pid": 19000,
+  "startTime": "darwin:Tue Dec 22 17:41:10 2026",
   "urls": {
     "local": [
       "http://localhost:5173/"
