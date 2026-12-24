@@ -74,6 +74,7 @@
       top: 0;
       z-index: 40;
       background: var(--header-bg);
+      -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -84,6 +85,7 @@
       justify-content: space-between;
       height: 70px;
       gap: 14px;
+      position: relative;
     }
 
     .logo {
@@ -121,6 +123,60 @@
     }
 
     .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mobile-menu-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+    .mobile-menu-btn .bars-icon { align-items: center; }
+
+    .mobile-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 20px;
+      width: min(330px, calc(100vw - 40px));
+      max-height: min(70vh, 560px);
+      overflow-y: auto;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      z-index: 45;
+    }
+    .mobile-menu.open { display: block; }
+    .mobile-menu-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mobile-menu-item {
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .mobile-menu-item:hover { border-color: var(--accent); }
+    .mobile-menu-item-catalog { grid-column: 1 / -1; }
+    .mobile-menu-title { margin: 16px 2px 8px; font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .mobile-menu-categories { display: flex; flex-wrap: wrap; gap: 7px; }
+    .mobile-menu-categories .filter-btn { padding: 8px 11px; }
 
     .theme-btn {
       width: 40px;
@@ -447,6 +503,7 @@
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.58);
+      -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -597,62 +654,24 @@
 
     .empty-state { text-align: center; color: var(--text-muted); padding: 40px 20px; font-size: 14px; }
 
-    .bottom-nav {
-      display: none;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 64px;
-      background: var(--header-bg);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      z-index: 60;
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    .bottom-nav-inner { display: grid; grid-template-columns: repeat(4, 1fr); height: 100%; }
-    .nav-item {
-      border: none;
-      background: none;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      position: relative;
-      text-decoration: none;
-    }
-    .nav-item.active, .nav-item:active { color: var(--accent); }
-    .nav-icon { font-size: 18px; line-height: 1; }
-    .nav-badge {
-      position: absolute;
-      top: 7px;
-      right: calc(50% - 18px);
-      background: var(--accent);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      min-width: 16px;
-      height: 16px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 4px;
-    }
-
     @media (max-width: 768px) {
-      body { padding-bottom: 72px; }
       .hero { flex-direction: column; padding: 36px 24px; text-align: left; }
       .hero-stats { width: 100%; }
       .modal { grid-template-columns: 1fr; }
       .modal-img { height: 240px; }
       .search-box, .cart-btn { display: none; }
-      .bottom-nav { display: block; }
+      .mobile-menu-btn { display: inline-flex; }
+      .mobile-search-bar { top: 70px; }
+      .drawer { height: 100dvh; height: 100%; padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); }
+      .drawer-overlay { height: 100vh; height: 100dvh; }
+    }
+
+    @media (max-width: 380px) {
+      .container { padding-left: 14px; padding-right: 14px; }
+      .header-inner { gap: 8px; }
+      .logo { font-size: 19px; }
+      .header-actions { gap: 7px; }
+      .mobile-menu { right: 14px; width: calc(100vw - 28px); }
     }
   </style>
 </head>
@@ -673,9 +692,30 @@
 
       <div class="header-actions">
         <button class="theme-btn" id="themeToggle" title="Змінити тему">🌙</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Відкрити меню" aria-expanded="false" aria-controls="mobileMenu">
+          <span class="bars-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
         <button class="cart-btn" id="openCartBtn">
           Кошик <span class="cart-count" id="cartCount">0</span>
         </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <div class="mobile-menu-actions">
+        <button type="button" class="mobile-menu-item" data-action="home">⌂ Головна</button>
+        <button type="button" class="mobile-menu-item" data-action="search">⌕ Пошук</button>
+        <button type="button" class="mobile-menu-item" data-action="cart">🛒 Кошик <span class="cart-count" id="mobileMenuCartCount">0</span></button>
+        <a class="mobile-menu-item" href="https://t.me/kogmjxh" target="_blank" rel="noopener noreferrer">✈ Telegram</a>
+        <button type="button" class="mobile-menu-item mobile-menu-item-catalog" data-action="catalog">☰ Каталог товарів</button>
+      </div>
+      <div class="mobile-menu-title">Вибрати категорію</div>
+      <div class="mobile-menu-categories">
+        <button type="button" class="filter-btn" data-menu-category="all">Усі</button>
+        <button type="button" class="filter-btn" data-menu-category="in_stock">В наявності</button>
+        <button type="button" class="filter-btn" data-menu-category="tshirt">Футболки</button>
+        <button type="button" class="filter-btn" data-menu-category="sweatshirt">Світшоти</button>
+        <button type="button" class="filter-btn" data-menu-category="hype">BAPE / Hype</button>
+        <button type="button" class="filter-btn" data-menu-category="new">Новинки</button>
       </div>
     </div>
   </header>
@@ -787,25 +827,6 @@
     </div>
   </footer>
 
-  <nav class="bottom-nav" aria-label="Мобільна навігація">
-    <div class="bottom-nav-inner">
-      <button type="button" class="nav-item active" id="navHomeBtn">
-        <span class="nav-icon">🏠</span><span>Головна</span>
-      </button>
-      <button type="button" class="nav-item" id="mobileSearchToggle">
-        <span class="nav-icon">🔍</span><span>Пошук</span>
-      </button>
-      <button type="button" class="nav-item" id="navCartBtn">
-        <span class="nav-icon">🛒</span>
-        <span class="nav-badge" id="mobileCartCount">0</span>
-        <span>Кошик</span>
-      </button>
-      <a class="nav-item" href="https://t.me/kogmjxh" target="_blank" rel="noopener noreferrer">
-        <span class="nav-icon">✈️</span><span>TG</span>
-      </a>
-    </div>
-  </nav>
-
   <!-- Product Modal -->
   <div class="overlay" id="productModal">
     <div class="modal">
@@ -910,17 +931,18 @@
     const mobileSearchInput = document.getElementById('mobileSearchInput');
     const mobileSearchBar = document.getElementById('mobileSearchBar');
     const cartCount = document.getElementById('cartCount');
-    const mobileCartCount = document.getElementById('mobileCartCount');
+    const mobileCartCount = document.getElementById('mobileMenuCartCount');
     const cartItemsEl = document.getElementById('cartItems');
     const cartTotalEl = document.getElementById('cartTotal');
     const themeToggle = document.getElementById('themeToggle');
     const filtersEl = document.getElementById('filters');
     const catalogFiltersToggle = document.getElementById('catalogFiltersToggle');
-    const navHomeBtn = document.getElementById('navHomeBtn');
-    const navCartBtn = document.getElementById('navCartBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
 
     // Theme Switcher
-    const savedTheme = localStorage.getItem('legitshope_theme');
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('legitshope_theme'); } catch (e) {}
     if (savedTheme === 'dark') {
       document.body.classList.add('dark');
       themeToggle.textContent = '☀️';
@@ -929,25 +951,45 @@
       document.body.classList.toggle('dark');
       const isDark = document.body.classList.contains('dark');
       themeToggle.textContent = isDark ? '☀️' : '🌙';
-      localStorage.setItem('legitshope_theme', isDark ? 'dark' : 'light');
+      try { localStorage.setItem('legitshope_theme', isDark ? 'dark' : 'light'); } catch (e) {}
     });
 
     function formatPrice(num) { return num.toLocaleString('uk-UA') + ' ₴'; }
     function scrollToCatalog() { document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' }); }
 
-    function setActiveNav(el) {
-      document.querySelectorAll('.bottom-nav .nav-item').forEach(item => item.classList.remove('active'));
-      if (el) el.classList.add('active');
+    function closeMobileMenu() {
+      mobileMenu.classList.remove('open');
+      mobileMenuToggle.setAttribute('aria-expanded', 'false');
     }
 
-    navHomeBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      setActiveNav(navHomeBtn);
+    mobileMenuToggle.addEventListener('click', () => {
+      const isOpen = mobileMenu.classList.toggle('open');
+      mobileMenuToggle.setAttribute('aria-expanded', String(isOpen));
     });
 
-    navCartBtn.addEventListener('click', () => {
-      openCart();
-      setActiveNav(navCartBtn);
+    mobileMenu.addEventListener('click', (e) => {
+      const categoryButton = e.target.closest('[data-menu-category]');
+      if (categoryButton) {
+        filterByCategory(categoryButton.dataset.menuCategory);
+        closeMobileMenu();
+        return;
+      }
+
+      const action = e.target.closest('[data-action]')?.dataset.action;
+      if (!action) return;
+      closeMobileMenu();
+      if (action === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (action === 'search') {
+        mobileSearchBar.classList.add('open');
+        mobileSearchInput.focus();
+      }
+      if (action === 'cart') openCart();
+      if (action === 'catalog') {
+        filtersEl.classList.remove('collapsed');
+        catalogFiltersToggle.classList.add('active');
+        catalogFiltersToggle.setAttribute('aria-expanded', 'true');
+        scrollToCatalog();
+      }
     });
 
     catalogFiltersToggle.addEventListener('click', () => {
@@ -1025,13 +1067,6 @@
     searchInput.addEventListener('input', (e) => handleSearch(e.target.value));
     mobileSearchInput.addEventListener('input', (e) => handleSearch(e.target.value));
 
-    const mobileSearchToggle = document.getElementById('mobileSearchToggle');
-    mobileSearchToggle.addEventListener('click', () => {
-      mobileSearchBar.classList.toggle('open');
-      setActiveNav(mobileSearchToggle);
-      if (mobileSearchBar.classList.contains('open')) mobileSearchInput.focus();
-    });
-
     // Modal
     const modalOverlay = document.getElementById('productModal');
     const modalAddBtn = document.getElementById('modalAddBtn');
@@ -1090,7 +1125,6 @@
     function openCart() { cartDrawer.classList.add('open'); }
     function closeCart() {
       cartDrawer.classList.remove('open');
-      setActiveNav(navHomeBtn);
     }
 
     document.getElementById('openCartBtn').addEventListener('click', openCart);
